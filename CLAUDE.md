@@ -17,12 +17,12 @@ A module is one file in `js/modules/` with a default export `{ id, title, render
 - Do not add third-party scripts or libraries. Do not add network calls to any host except api.github.com without the owner's approval and a CSP change.
 - Never commit real library data, screenshots of it, or tokens. Tests use invented rows only (`tests/`). To test against real data, point a scratch script at a local clone of the private repo outside this repo.
 - Commits: `git config user.name Claude`, `git config user.email noreply@anthropic.com`.
-- Verify before saying done: `node tests/parse.test.mjs`, and a headless-browser run with a mocked GitHub API when the shell or data layer changes. The CSP blocks string-eval, so use locator waits, not `wait_for_function`.
+- Verify before saying done: `node tests/parse.test.mjs` and `node tests/search.test.mjs`, and a headless-browser run with a mocked GitHub API when the shell or data layer changes. The CSP blocks string-eval, so use locator waits, not `wait_for_function`.
 - Write docs for AI readers. The owner does not read them.
 
 ## Stages (build in order; each stage is usable on its own)
 1. DONE: core and reader (token setup, sync, offline cache, Overview module).
-2. Browse and search: title, media type, status, year. Read-only.
+2. DONE: Browse module (`js/modules/browse.js`; pure logic in `js/search.js`, tested by `tests/search.test.mjs`): word search over title + detail, filters for status, media type and decade (decade comes from the title's year tag), 100 rows per page. Filter state is kept at module level so it survives tab switches and syncs.
 3. Status views: queue, in progress with positions, snoozes coming due (snooze Detail format: `Date Snoozed: YYYY-MM-DD; Count: N; Revisit: YYYY-MM-DD`, revisit = 30 days x 2^(count-1)).
 4. Recording (writes). Needs a token with write access to the data repo, so it changes the security model: ask the owner first. Must reimplement the rules `tools/check_data.py` enforces in the private repo (sort by title string in plain character order, duplicates keyed on title + media type, deterministic file routing, snooze math, title and year naming). Prefer appending to an inbox file for an AI session to merge. Use a stronger model for this stage and verify against `check_data.py` output.
 5. Discovery: serve rounds from an AI-generated pool of vetted candidates (a file in the private repo), re-check each candidate against current rows at serve time (including word-order and franchise-prefix title variants), record answers through stage 4.

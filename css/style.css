@@ -21,3 +21,9 @@ ul.plain li { display:flex; justify-content:space-between; padding:8px 0; border
 .warn { color:var(--warn); }
 .status { font-size:.85rem; color:var(--muted); min-height:1.2em; }
 .status.warn { color:var(--warn); } .status.ok { color:var(--ok); }
+input[type=search] { margin:8px 0; }
+.filters { display:flex; flex-direction:column; gap:8px; }
+select { width:100%; padding:12px; font:inherit; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
+ul.plain li.row { display:block; padding:10px 0; border-bottom:1px solid var(--line); }
+.row .title { display:block; font-weight:600; }
+.row .meta { display:block; font-size:.85rem; color:var(--muted); word-break:break-word; }
