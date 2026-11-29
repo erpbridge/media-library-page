@@ -49,7 +49,7 @@ export async function sync() {
   const tree = await treeRes.json();
   if (tree.truncated) throw new Error('Repo tree too large for one request');
   const re = new RegExp('^' + dataDir + '/[^/]+\\.txt$');
-  const wanted = tree.tree.filter((e) => e.type === 'blob' && re.test(e.path));
+  const wanted = tree.tree.filter((e) => e.type === 'blob' && (re.test(e.path) || CONFIG.extraFiles.includes(e.path)));
 
   const old = (loadCache() || { files: {} }).files;
   const files = {};

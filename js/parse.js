@@ -24,3 +24,17 @@ export function parseFile(text, file) {
   }
   return { rows, problems };
 }
+
+// Identifiers file: Title | Media Type | Field | Value, one value per line. Returns Map of "title|type" -> {Field: Value}.
+export function parseIdentifiers(text) {
+  const map = new Map();
+  for (const raw of text.split(/\r?\n/)) {
+    if (raw.trim() === '' || raw.startsWith('#')) continue;
+    const p = raw.split('|').map((x) => x.trim());
+    if (p.length !== 4 || (p[0] === 'Title' && p[1] === 'Media Type')) continue;
+    const key = p[0] + '|' + p[1];
+    if (!map.has(key)) map.set(key, {});
+    map.get(key)[p[2]] = p[3];
+  }
+  return map;
+}

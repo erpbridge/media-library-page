@@ -3,5 +3,6 @@ export const CONFIG = {
   owner: 'erpbridge',
   repo: 'media-library',
   branch: 'main',
-  dataDir: 'data', // only top-level data/*.txt files are schema files
+  dataDir: 'data', // top-level data/*.txt files are schema files
+  extraFiles: ['data/identifiers/identifiers.txt'], // Title | Media Type | Field | Value (IMDb, snooze fields, ...)
 };

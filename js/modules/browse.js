@@ -1,5 +1,6 @@
 import { el } from '../dom.js';
 import { filterRows, sortByTitle, yearOf, decadeOf } from '../search.js';
+import { rowItem } from '../ui.js';
 
 const PAGE = 100;
 // Filter state lives at module level so it survives tab switches and background syncs.
@@ -25,10 +26,7 @@ const mod = {
     function update() {
       const found = sortByTitle(filterRows(rows, f));
       const slice = found.slice(0, f.shown);
-      results.replaceChildren(...slice.map((r) =>
-        el('li', { class: 'row' },
-          el('span', { class: 'title' }, r.title),
-          el('span', { class: 'meta' }, r.type + ' · ' + r.status + (r.detail ? ' · ' + (r.detail.length > 120 ? r.detail.slice(0, 120) + '...' : r.detail) : '')))));
+      results.replaceChildren(...slice.map((r) => rowItem(r)));
       count.textContent = found.length === 0 ? 'No matches.' : 'Showing ' + slice.length + ' of ' + found.length;
       more.replaceChildren(found.length > slice.length
         ? el('button', { class: 'primary', onclick: () => { f.shown += PAGE; update(); } }, 'Show ' + Math.min(PAGE, found.length - slice.length) + ' more')

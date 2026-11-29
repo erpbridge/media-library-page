@@ -27,3 +27,6 @@ select { width:100%; padding:12px; font:inherit; border-radius:8px; border:1px s
 ul.plain li.row { display:block; padding:10px 0; border-bottom:1px solid var(--line); }
 .row .title { display:block; font-weight:600; }
 .row .meta { display:block; font-size:.85rem; color:var(--muted); word-break:break-word; }
+.seg { display:flex; gap:6px; margin:8px 0; }
+.seg .tab { flex:1; }
+.card { border:1px solid var(--line); border-radius:8px; padding:12px; margin:0 0 12px; }
