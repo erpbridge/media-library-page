@@ -29,7 +29,7 @@ export function openDetail(row, host, ctx) {
   const src = el('p', { class: 'small' });
   facts.append(desc, src);
   if (ctx && ctx.editRow) facts.append(el('button', { class: 'link small', onclick: () => ctx.editRow(row, host) }, 'Change status'));
-  if (img) panel.append(el('img', { class: 'big', src: img, alt: '', width: '120', decoding: 'async' }));
+  if (img) panel.append(el('img', { class: 'big', src: img, alt: '', width: '120', decoding: 'async', referrerpolicy: 'no-referrer' }));
   panel.append(facts);
 
   describe(row).then((d) => {

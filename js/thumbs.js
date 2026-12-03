@@ -105,7 +105,7 @@ function pump() {
 
 function show(box, url) {
   if (!url) return;
-  const img = el('img', { src: url, alt: '', width: '46', height: '68', decoding: 'async' });
+  const img = el('img', { src: url, alt: '', width: '46', height: '68', decoding: 'async', referrerpolicy: 'no-referrer' });
   img.addEventListener('error', () => img.remove());
   box.replaceChildren(img);
 }
