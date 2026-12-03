@@ -1,10 +1,9 @@
 // Thumbnails: poster/cover next to a row. Lookup chain: TMDB by IMDb ID (needs the owner's key), TMDB title search,
 // then Wikipedia's page image. Results are remembered on this device. Lookups run only for rows on screen.
 import { el } from './dom.js';
-import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch } from './thumbmatch.js';
+import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale } from './thumbmatch.js';
 
 const KEY_TMDB = 'ml.tmdbkey', KEY_ON = 'ml.thumbs.on', KEY_CACHE = 'ml.thumbs.v1';
-const RETRY_MS = 7 * 86400000; // a "no image found" answer is retried after a week
 
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -22,7 +21,7 @@ let cache = null;
 let saveTimer = null;
 function load() { if (!cache) { try { cache = JSON.parse(ls.get(KEY_CACHE) || '{}'); } catch { cache = {}; } } return cache; }
 function remember(key, url) {
-  load()[key] = { u: url, t: Date.now() };
+  load()[key] = { u: url, t: Date.now(), k: getTmdbKey() ? 1 : 0 }; // k: a TMDB key existed when this was looked up
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => ls.set(KEY_CACHE, JSON.stringify(cache)), 500);
 }
@@ -30,8 +29,7 @@ const keyOf = (row) => row.type + '|' + row.title;
 function cached(row) {
   const c = load()[keyOf(row)];
   if (!c) return undefined;
-  if (c.u === null && Date.now() - c.t > RETRY_MS) return undefined;
-  return c;
+  return isStale(c, Date.now(), Boolean(getTmdbKey()), SCREEN.has(row.type)) ? undefined : c;
 }
 
 async function getJson(url, headers) {

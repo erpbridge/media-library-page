@@ -43,3 +43,12 @@ export function tmdbPosterFromSearch(json) {
   const hit = (json && json.results || []).find((r) => r.poster_path);
   return hit ? TMDB_IMG + hit.poster_path : null;
 }
+
+// Is a remembered answer too old to trust? A "nothing found" answer is retried after a week, and also as soon as a
+// TMDB key exists if the answer was given without one (a screen title may have a poster that Wikipedia lacked).
+export const RETRY_MS = 7 * 86400000;
+export function isStale(entry, now, hasKey, isScreen) {
+  if (entry.u) return false;
+  if (now - entry.t > RETRY_MS) return true;
+  return Boolean(hasKey && isScreen && !entry.k);
+}

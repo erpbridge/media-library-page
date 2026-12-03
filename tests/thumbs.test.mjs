@@ -1,6 +1,6 @@
 // Run: node tests/thumbs.test.mjs   (invented values only)
 import assert from 'node:assert/strict';
-import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch } from '../js/thumbmatch.js';
+import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale, RETRY_MS } from '../js/thumbmatch.js';
 
 assert.equal(baseTitle('Example Game (2015)'), 'Example Game');
 assert.equal(baseTitle('No Year Here'), 'No Year Here');
@@ -28,4 +28,12 @@ assert.equal(tmdbPosterFromFind({ movie_results: [{ poster_path: null }], tv_res
 assert.equal(tmdbPosterFromFind({}, 'Movie'), null);
 assert.equal(tmdbPosterFromSearch({ results: [{ poster_path: null }, { poster_path: '/s.jpg' }] }), 'https://image.tmdb.org/t/p/w154/s.jpg');
 assert.equal(tmdbPosterFromSearch({ results: [] }), null);
+// Staleness of remembered answers
+const now = 1_000_000_000_000;
+assert.equal(isStale({ u: 'x', t: 0, k: 0 }, now, true, true), false, 'a found image never goes stale');
+assert.equal(isStale({ u: null, t: now - 1000, k: 1 }, now, true, true), false, 'fresh miss that already had a key');
+assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, true, true), true, 'miss without a key is retried once a key exists');
+assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, true, false), false, 'a game miss is not helped by a TMDB key');
+assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, false, true), false, 'still no key: nothing new to try');
+assert.equal(isStale({ u: null, t: now - RETRY_MS - 1, k: 1 }, now, false, false), true, 'old miss retried after a week');
 console.log('thumbs tests passed');
