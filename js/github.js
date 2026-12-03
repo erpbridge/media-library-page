@@ -16,6 +16,14 @@ export function clearToken() {
   try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(CACHE_KEY); } catch { /* ignore */ }
 }
 
+function headers(accept) {
+  return {
+    Authorization: 'Bearer ' + getToken(),
+    Accept: accept || 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+}
+
 export function loadCache() {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
@@ -27,13 +35,7 @@ function saveCache(c) {
 }
 
 async function gh(path, accept) {
-  const res = await fetch(API + path, {
-    headers: {
-      Authorization: 'Bearer ' + getToken(),
-      Accept: accept || 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-    },
-  });
+  const res = await fetch(API + path, { headers: headers(accept) });
   if (res.status === 401) throw Object.assign(new Error('Token rejected (expired or wrong)'), { code: 'auth' });
   if (res.status === 403 || res.status === 429) throw Object.assign(new Error('GitHub rate limit or permission problem'), { code: 'limit' });
   if (res.status === 404) throw Object.assign(new Error('Repo or file not found (check token scope)'), { code: 'notfound' });
@@ -66,4 +68,48 @@ export async function sync() {
   const cache = { files, syncedAt: new Date().toISOString(), treeSha: tree.sha };
   const saved = saveCache(cache);
   return { ...cache, downloaded, saved };
+}
+
+// ---- Writing (stage 4). Needs a token with Contents: Read and write on the data repo. ----
+
+function b64decode(b64) {
+  const bin = atob(b64.replace(/\s/g, ''));
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+function b64encode(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+// Fresh copy of one file straight from GitHub (never the cache), with the sha needed to write it back.
+export async function readFile(path) {
+  const { owner, repo, branch } = CONFIG;
+  const res = await gh(`/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`);
+  const j = await res.json();
+  return { sha: j.sha, text: b64decode(j.content) };
+}
+
+// One commit that replaces one file. Throws code 'conflict' if the file changed since `sha`, 'nowrite' if the token cannot write.
+export async function writeFile(path, text, sha, message) {
+  const { owner, repo, branch } = CONFIG;
+  const res = await fetch(`${API}/repos/${owner}/${repo}/contents/${path}`, {
+    method: 'PUT',
+    headers: { ...headers(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, content: b64encode(text), sha, branch }),
+  });
+  if (res.status === 401) throw Object.assign(new Error('Token rejected (expired or wrong)'), { code: 'auth' });
+  if (res.status === 403 || res.status === 404) throw Object.assign(new Error('This token can read but not write. Make a token with Contents set to Read and write on the media-library repo, then use Forget token and paste it.'), { code: 'nowrite' });
+  if (res.status === 409 || res.status === 422) throw Object.assign(new Error('The file changed while saving'), { code: 'conflict' });
+  if (!res.ok) throw new Error('GitHub error ' + res.status);
+  const j = await res.json();
+  return { sha: j.content.sha };
+}
+
+export function updateCachedFile(path, sha, text) {
+  const cache = loadCache() || { files: {} };
+  cache.files[path] = { sha, text };
+  saveCache(cache);
+  return cache;
 }

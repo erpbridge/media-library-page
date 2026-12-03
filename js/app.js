@@ -1,6 +1,7 @@
 // App shell: token setup, sync, tab navigation, module loading. Feature code lives in js/modules/.
 import { el } from './dom.js';
-import { getToken, setToken, clearToken, loadCache, sync } from './github.js';
+import { getToken, setToken, clearToken, loadCache, sync, updateCachedFile } from './github.js';
+import { openEditor } from './actions.js';
 import { buildLibrary } from './library.js';
 import { MODULES } from './modules/registry.js';
 
@@ -42,7 +43,15 @@ function draw() {
   if (!m) return;
   const box = el('section', {});
   main.append(box, el('p', {}, el('button', { class: 'link', onclick: forget }, 'Forget token on this device')));
-  m.render(box, { library: state.library, resync: doSync });
+  m.render(box, { library: state.library, resync: doSync, say: setStatus, editRow: (row, host) => openEditor(row, host, ctx()), updateFile });
+}
+
+const ctx = () => ({ say: setStatus, updateFile });
+
+// After a successful write: put the new file text in the cache, rebuild the library, redraw.
+function updateFile(path, sha, text) {
+  state.library = buildLibrary(updateCachedFile(path, sha, text));
+  draw();
 }
 
 function forget() {

@@ -26,7 +26,7 @@ const mod = {
     function update() {
       const found = sortByTitle(filterRows(rows, f));
       const slice = found.slice(0, f.shown);
-      results.replaceChildren(...slice.map((r) => rowItem(r)));
+      results.replaceChildren(...slice.map((r) => rowItem(r, undefined, ctx)));
       count.textContent = found.length === 0 ? 'No matches.' : 'Showing ' + slice.length + ' of ' + found.length;
       more.replaceChildren(found.length > slice.length
         ? el('button', { class: 'primary', onclick: () => { f.shown += PAGE; update(); } }, 'Show ' + Math.min(PAGE, found.length - slice.length) + ' more')

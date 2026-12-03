@@ -33,7 +33,7 @@ const mod = {
     }
 
     function pagedList(found, metaFn) {
-      const list = el('ul', { class: 'plain results' }, found.slice(0, s.shown).map((r) => rowItem(r, metaFn ? metaFn(r) : undefined)));
+      const list = el('ul', { class: 'plain results' }, found.slice(0, s.shown).map((r) => rowItem(r, metaFn ? metaFn(r) : undefined, ctx)));
       const more = found.length > s.shown
         ? el('p', {}, el('button', { class: 'primary', onclick: () => { s.shown += PAGE; draw(); } }, 'Show ' + Math.min(PAGE, found.length - s.shown) + ' more'))
         : null;

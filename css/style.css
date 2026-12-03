@@ -30,3 +30,7 @@ ul.plain li.row { display:block; padding:10px 0; border-bottom:1px solid var(--l
 .seg { display:flex; gap:6px; margin:8px 0; }
 .seg .tab { flex:1; }
 .card { border:1px solid var(--line); border-radius:8px; padding:12px; margin:0 0 12px; }
+.edit { margin:8px 0 4px; padding:10px; border:1px solid var(--line); border-radius:8px; }
+.edit select, .edit input[type=text] { margin:6px 0; }
+.edit label { display:block; font-size:.85rem; }
+.link.small { font-size:.85rem; padding:4px 0; min-height:32px; }
