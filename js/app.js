@@ -79,10 +79,10 @@ async function doSync() {
 
 function showSetup(message) {
   nav.replaceChildren();
-  const input = el('input', { type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'GitHub read-only token' });
+  const input = el('input', { type: 'password', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', placeholder: 'GitHub token' });
   main.replaceChildren(
     el('h2', {}, 'Connect your library'),
-    el('p', {}, 'Paste the fine-grained, read-only token for the media-library repo. It stays on this device and is only sent to api.github.com.'),
+    el('p', {}, 'Paste your fine-grained GitHub token for the media-library repo. Contents: Read lets you browse; Contents: Read and write also lets you change a row\'s status. It stays on this device and is only sent to api.github.com.'),
     message ? el('p', { class: 'warn' }, message) : null,
     input,
     el('p', {}, el('button', { class: 'primary', onclick: () => {
