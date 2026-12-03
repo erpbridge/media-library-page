@@ -2,6 +2,7 @@ import { el } from '../dom.js';
 import { filterRows, sortByTitle, yearOf, decadeOf } from '../search.js';
 import { snoozeOf, revisitDate, isDue, localToday, pick } from '../status.js';
 import { rowItem } from '../ui.js';
+import { thumb } from '../thumbs.js';
 
 const PAGE = 100;
 // State survives tab switches and syncs.
@@ -48,7 +49,7 @@ const mod = {
         const card = el('div', { class: 'card' });
         const showPick = () => {
           card.replaceChildren(...(s.picked
-            ? [el('b', {}, s.picked.title), el('div', { class: 'muted' }, s.picked.type + (s.picked.detail ? ' · ' + s.picked.detail : ''))]
+            ? [thumb(s.picked), el('div', {}, el('b', {}, s.picked.title), el('div', { class: 'muted' }, s.picked.type + (s.picked.detail ? ' · ' + s.picked.detail : '')))]
             : [el('span', { class: 'muted' }, 'Tap the button for a random pick from the list below.')]));
         };
         showPick();

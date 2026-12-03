@@ -15,10 +15,10 @@ A module is one file in `js/modules/` with a default export `{ id, title, render
 ## Rules
 - Build DOM with `js/dom.js` `el()` (textContent only). Never use innerHTML or inline scripts or inline styles: library text must never run as markup, and the CSP forbids them.
 - Use relative URLs everywhere (the site lives under a sub-path).
-- Do not add third-party scripts or libraries. Do not add network calls to any host except api.github.com without the owner's approval and a CSP change.
+- Do not add third-party scripts or libraries. Hosts the CSP allows (owner-approved 2026-12-03): connect: api.github.com, api.themoviedb.org, en.wikipedia.org; images: image.tmdb.org, upload.wikimedia.org. Anything else needs the owner's approval and a CSP change in `index.html`.
 - Never commit real library data, screenshots of it, or tokens. Tests use invented rows only (`tests/`). To test against real data, point a scratch script at a local clone of the private repo outside this repo.
 - Commits: `git config user.name Claude`, `git config user.email noreply@anthropic.com`.
-- Verify before saying done: `node tests/parse.test.mjs`, `node tests/search.test.mjs` and `node tests/status.test.mjs`, and a headless-browser run with a mocked GitHub API when the shell or data layer changes. The CSP blocks string-eval, so use locator waits, not `wait_for_function`.
+- Verify before saying done: `node tests/parse.test.mjs`, `search`, `status`, `edit` and `thumbs` (same folder, `<name>.test.mjs`), and a headless-browser run with a mocked GitHub API when the shell or data layer changes. The CSP blocks string-eval, so use locator waits, not `wait_for_function`.
 - Write docs for AI readers. The owner does not read them.
 
 ## Stages (build in order; each stage is usable on its own)
@@ -30,6 +30,7 @@ A module is one file in `js/modules/` with a default export `{ id, title, render
    - 4b: rough requests for new titles written to an inbox file in the data repo for an AI session (or the owner) to finish: lookups, naming, placement, identifiers.
    - 4c (only if still wanted): owner types an exact new row; the page would have to port the full rules (NAMING year rules, FILES routing, sorted insertion, duplicate check incl. word-order variants, identifiers) because `check_data.py` cannot run in the page.
    Page-made commits are reviewed by the Claude and Muse sessions at session start like each other's (CONTRIBUTORS 6).
+4t. DONE (thumbnails, owner request 2026-12-03): `js/thumbs.js` (lookup chain, cache, lazy loading via IntersectionObserver, pool of 4), `js/thumbmatch.js` (pure rules, tested), `js/modules/settings.js` (TMDB key, on/off switch, clear cache, attribution notice). Chain: TMDB `/find/{IMDb id}` (needs the owner's key, v3 key as `api_key` or a long v4 token as Bearer), TMDB title+year search, then Wikipedia page image (Action API generator=search, `origin=*`; accepted only if the page title contains every word of the row's title). Results cached in localStorage `ml.thumbs.v1`; "not found" retried after 7 days; network errors never cached. Row layout: `rowItem` shows a thumb box when enabled. NOT done: Open Library covers (images redirect to other hosts that would need more CSP entries); the official TMDB logo (TMDB's attribution rules ask for it; only the text notice is on the Settings tab). TMDB and Wikipedia could not be reached from the build sandbox, so this was tested against mocked responses built from their documented formats; confirm on a real device.
 5. Discovery: serve rounds from an AI-generated pool of vetted candidates (a file in the private repo), re-check each candidate against current rows at serve time (including word-order and franchise-prefix title variants), record answers through stage 4.
 6. Optional TMDB/Trakt lookups, only if still wanted after stage 5.
 

@@ -24,7 +24,7 @@ ul.plain li { display:flex; justify-content:space-between; padding:8px 0; border
 input[type=search] { margin:8px 0; }
 .filters { display:flex; flex-direction:column; gap:8px; }
 select { width:100%; padding:12px; font:inherit; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); }
-ul.plain li.row { display:block; padding:10px 0; border-bottom:1px solid var(--line); }
+ul.plain li.row { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-start; padding:10px 0; border-bottom:1px solid var(--line); }
 .row .title { display:block; font-weight:600; }
 .row .meta { display:block; font-size:.85rem; color:var(--muted); word-break:break-word; }
 .seg { display:flex; gap:6px; margin:8px 0; }
@@ -34,3 +34,9 @@ ul.plain li.row { display:block; padding:10px 0; border-bottom:1px solid var(--l
 .edit select, .edit input[type=text] { margin:6px 0; }
 .edit label { display:block; font-size:.85rem; }
 .link.small { font-size:.85rem; padding:4px 0; min-height:32px; }
+
+.thumb { flex:0 0 46px; width:46px; height:68px; border-radius:4px; background:var(--line); overflow:hidden; }
+.thumb img { width:46px; height:68px; object-fit:cover; display:block; }
+.row .body { flex:1 1 0; min-width:0; }
+.edit { flex:0 0 100%; }
+.card { display:flex; gap:10px; align-items:flex-start; }
