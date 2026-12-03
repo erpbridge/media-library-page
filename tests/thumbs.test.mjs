@@ -1,6 +1,6 @@
 // Run: node tests/thumbs.test.mjs   (invented values only)
 import assert from 'node:assert/strict';
-import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale, RETRY_MS, fandomPlan, pickFandomPage } from '../js/thumbmatch.js';
+import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale, RETRY_MS, fandomPlan, pickFandomPage, matchFandomPage, matchWikiPage, tmdbPick, trimText } from '../js/thumbmatch.js';
 
 assert.equal(baseTitle('Example Game (2015)'), 'Example Game');
 assert.equal(baseTitle('No Year Here'), 'No Year Here');
@@ -52,4 +52,15 @@ assert.equal(pickFandomPage(plan, { a: pg('Something Else', 1) }), null, 'title 
 assert.equal(pickFandomPage(plan, { a: pg('Invented Saga', 1, false) }), null, 'no image, no match');
 assert.equal(pickFandomPage(fandomPlan({ type: 'Comic', title: 'Buffy the Vampire Slayer Season 9 (2011)' }), { a: pg('Buffy the Vampire Slayer Season Nine', 1) }), 'https://static.wikia.nocookie.net/1', 'digits match number words');
 assert.equal(pickFandomPage(fandomPlan({ type: 'Comic', title: 'Angel: Invented Case (2010)' }), { a: pg('Invented Case', 1) }), 'https://static.wikia.nocookie.net/1', 'franchise prefix before a colon may be missing on the wiki');
+// Detail panel helpers
+assert.equal(matchFandomPage(plan, { a: pg('Invented Saga', 1, false) }, false).title, 'Invented Saga', 'description does not need an image');
+assert.equal(matchWikiPage('Invented Show', { a: pg('Invented Show', 1, false) }, false).title, 'Invented Show');
+assert.equal(matchWikiPage('Invented Show', { a: pg('Invented Show', 1, false) }, true), null);
+const tm = tmdbPick({ movie_results: [], tv_results: [{ id: 7, overview: 'A made-up plot.', poster_path: '/p.jpg' }] }, 'Movie');
+assert.deepEqual([tm.id, tm.media, tm.overview], [7, 'tv', 'A made-up plot.']);
+assert.equal(tmdbPick({ results: [{ id: 3, overview: 'x' }] }, 'Movie', 'movie').media, 'movie');
+assert.equal(tmdbPick({ results: [] }, 'Movie', 'movie'), null);
+assert.equal(trimText('Short text.'), 'Short text.');
+const long = 'Sentence one is here. '.repeat(40);
+assert.ok(trimText(long, 100).length <= 100 && trimText(long, 100).endsWith('.'), 'cuts on a sentence');
 console.log('thumbs tests passed');

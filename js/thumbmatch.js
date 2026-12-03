@@ -18,15 +18,19 @@ export function wikiSearchTerm(row) { return '"' + baseTitle(row.title) + '" ' +
 
 // Accept the best-ranked page that has a thumbnail AND whose title contains every word of the row's base title.
 // ("Batman" the game must not take the page "Batman"; "Batman: Arkham City" needs a page with all those words.)
-export function pickWikiPage(base, pagesObj) {
+export function matchWikiPage(base, pagesObj, needImg = true) {
   const want = norm(base).split(' ').filter(Boolean);
   const pages = Object.values(pagesObj || {}).sort((a, b) => (a.index || 0) - (b.index || 0));
   for (const p of pages) {
-    if (!p.thumbnail || !p.thumbnail.source) continue;
+    if (needImg && !(p.thumbnail && p.thumbnail.source)) continue;
     const have = new Set(norm(p.title).split(' '));
-    if (want.every((w) => have.has(w))) return p.thumbnail.source;
+    if (want.every((w) => have.has(w))) return p;
   }
   return null;
+}
+export function pickWikiPage(base, pagesObj) {
+  const p = matchWikiPage(base, pagesObj, true);
+  return p ? p.thumbnail.source : null;
 }
 
 // TMDB /find/{imdb_id} answer -> full poster URL or null. TV types prefer tv_results; others prefer movie_results.
@@ -94,13 +98,17 @@ export function fandomPlan(row) {
 // Preference: exact title (ignoring /Legends and (...) tags), then pages not ending in an issue number, then shorter.
 const NUMWORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const numWords = (t) => t.replace(/\b(\d|1[0-2])\b/g, (d) => NUMWORD[Number(d)]); // "Season 9" matches "Season Nine"
-export function pickFandomPage(plan, pagesObj) {
-  return pickFandom(plan, plan.words, pagesObj) || (plan.alt ? pickFandom(plan, plan.alt, pagesObj) : null);
+export function matchFandomPage(plan, pagesObj, needImg = true) {
+  return pickFandom(plan, plan.words, pagesObj, needImg) || (plan.alt ? pickFandom(plan, plan.alt, pagesObj, needImg) : null);
 }
-function pickFandom(plan, words, pagesObj) {
+export function pickFandomPage(plan, pagesObj) {
+  const p = matchFandomPage(plan, pagesObj, true);
+  return p ? p.thumbnail.source : null;
+}
+function pickFandom(plan, words, pagesObj, needImg) {
   const { full, year } = plan;
   const want = numWords(norm(words)).split(' ').filter(Boolean);
-  const ok = Object.values(pagesObj || {}).filter((p) => p.thumbnail && p.thumbnail.source).map((p) => {
+  const ok = Object.values(pagesObj || {}).filter((p) => !needImg || (p.thumbnail && p.thumbnail.source)).map((p) => {
     // A parenthetical like (Earth-616) marks a character or place; only comic-ish ones are acceptable.
     const tag = (p.title.match(/\(([^)]*)\)/) || [])[1];
     if (tag && !/trade|comic|series|volume|vol|mini|one-shot|graphic|\d{4}/i.test(tag)) return null;
@@ -114,5 +122,25 @@ function pickFandom(plan, words, pagesObj) {
     year && x.p.title.includes(year) ? 0 : 1,
     /\d$/.test(x.clean) ? 1 : 0, x.clean.length, x.p.index || 0];
   ok.sort((a, b) => { const ra = rank(a), rb = rank(b); for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i]; return 0; });
-  return ok[0].p.thumbnail.source;
+  return ok[0].p;
+}
+
+// TMDB /find or /search answer -> { id, media, overview, poster } for the first usable hit, or null.
+// A /find answer has movie_results and tv_results; a /search answer has results (media says which kind was searched).
+export function tmdbPick(json, type, searchedAs) {
+  if (!json) return null;
+  const fmt = (r, media) => ({ id: r.id, media, overview: r.overview || '', poster: r.poster_path ? TMDB_IMG + r.poster_path : null });
+  if (searchedAs) { const r = (json.results || [])[0]; return r ? fmt(r, searchedAs) : null; }
+  const order = TV.has(type) ? ['tv_results', 'movie_results'] : ['movie_results', 'tv_results'];
+  for (const k of order) { const r = (json[k] || [])[0]; if (r) return fmt(r, k === 'tv_results' ? 'tv' : 'movie'); }
+  return null;
+}
+
+// Shorten a description to about `max` characters, ending on a sentence when there is one.
+export function trimText(text, max = 450) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  return end > max * 0.5 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '...';
 }

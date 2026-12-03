@@ -33,13 +33,13 @@ function cached(row) {
   return isStale(c, Date.now(), Boolean(getTmdbKey()), SCREEN.has(row.type)) ? undefined : c;
 }
 
-async function getJson(url, headers) {
+export async function getJson(url, headers) {
   const res = await fetch(url, headers ? { headers } : undefined);
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
 
-async function tmdb(path, params) {
+export async function tmdb(path, params) {
   const k = getTmdbKey();
   const q = new URLSearchParams(params);
   let headers;
@@ -130,3 +130,6 @@ export function thumb(row) {
   if (observer) { pending.set(box, { row, box }); observer.observe(box); }
   return box;
 }
+
+// The remembered thumbnail URL for a row, if one has been found already.
+export function thumbUrl(row) { const c = cached(row); return c && c.u ? c.u : null; }

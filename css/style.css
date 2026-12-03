@@ -40,3 +40,11 @@ ul.plain li.row { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-s
 .row .body { flex:1 1 0; min-width:0; }
 .edit { flex:0 0 100%; }
 .card { display:flex; gap:10px; align-items:flex-start; }
+
+.row button.title { display:block; background:none; border:0; padding:0; margin:0; color:inherit; font:inherit; font-weight:600; text-align:left; cursor:pointer; }
+.detail { flex:0 0 100%; display:flex; gap:12px; margin:6px 0 2px; padding:10px; border:1px solid var(--line); border-radius:8px; }
+.detail img.big { width:120px; height:auto; align-self:flex-start; border-radius:4px; }
+.detail .facts { flex:1 1 0; min-width:0; }
+.detail p { margin:0 0 6px; }
+.detail .status { font-weight:600; }
+.detail .desc { word-break:break-word; }
