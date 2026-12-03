@@ -50,4 +50,6 @@ assert.equal(pickFandomPage(plan, { a: pg('Invented Saga (Earth-616)', 1) }), nu
 assert.equal(pickFandomPage(plan, { a: pg('Invented Saga (trade paperback)', 1) }), 'https://static.wikia.nocookie.net/1', 'trade paperback accepted');
 assert.equal(pickFandomPage(plan, { a: pg('Something Else', 1) }), null, 'title must contain all words');
 assert.equal(pickFandomPage(plan, { a: pg('Invented Saga', 1, false) }), null, 'no image, no match');
+assert.equal(pickFandomPage(fandomPlan({ type: 'Comic', title: 'Buffy the Vampire Slayer Season 9 (2011)' }), { a: pg('Buffy the Vampire Slayer Season Nine', 1) }), 'https://static.wikia.nocookie.net/1', 'digits match number words');
+assert.equal(pickFandomPage(fandomPlan({ type: 'Comic', title: 'Angel: Invented Case (2010)' }), { a: pg('Invented Case', 1) }), 'https://static.wikia.nocookie.net/1', 'franchise prefix before a colon may be missing on the wiki');
 console.log('thumbs tests passed');

@@ -83,22 +83,29 @@ export function fandomPlan(row) {
   for (const [re, wiki, strip] of FANDOM) {
     if (!re.test(t)) continue;
     const rest = strip ? t.replace(strip, '').trim() : '';
-    return { wiki, words: rest || t, full: t, year: yearTag(row.title) };
+    const words = rest || t;
+    const alt = (words.split(/\s*(?::| - )\s*/).slice(1).join(' ')).trim(); // "Angel: Barbary Coast" -> "Barbary Coast"
+    return { wiki, words, alt, full: t, year: yearTag(row.title) };
   }
   return null;
 }
 
 // Pick the best page from a fandom search answer. Every word of the wanted title must be in the page title.
 // Preference: exact title (ignoring /Legends and (...) tags), then pages not ending in an issue number, then shorter.
+const NUMWORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const numWords = (t) => t.replace(/\b(\d|1[0-2])\b/g, (d) => NUMWORD[Number(d)]); // "Season 9" matches "Season Nine"
 export function pickFandomPage(plan, pagesObj) {
-  const { words, full, year } = plan;
-  const want = norm(words).split(' ').filter(Boolean);
+  return pickFandom(plan, plan.words, pagesObj) || (plan.alt ? pickFandom(plan, plan.alt, pagesObj) : null);
+}
+function pickFandom(plan, words, pagesObj) {
+  const { full, year } = plan;
+  const want = numWords(norm(words)).split(' ').filter(Boolean);
   const ok = Object.values(pagesObj || {}).filter((p) => p.thumbnail && p.thumbnail.source).map((p) => {
     // A parenthetical like (Earth-616) marks a character or place; only comic-ish ones are acceptable.
     const tag = (p.title.match(/\(([^)]*)\)/) || [])[1];
     if (tag && !/trade|comic|series|volume|vol|mini|one-shot|graphic|\d{4}/i.test(tag)) return null;
     const clean = withoutParens(p.title.replace(/\/legends$/i, ''));
-    const have = new Set(norm(clean).split(' '));
+    const have = new Set(numWords(norm(clean)).split(' '));
     return want.every((w) => have.has(w)) ? { p, clean } : null;
   }).filter(Boolean);
   if (!ok.length) return null;
