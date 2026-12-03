@@ -1,7 +1,7 @@
 // Thumbnails: poster/cover next to a row. Lookup chain: TMDB by IMDb ID (needs the owner's key), TMDB title search,
 // then (comics) the franchise's Fandom wiki, then Wikipedia's page image. Results are remembered on this device. Lookups run only for rows on screen.
 import { el } from './dom.js';
-import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, fandomPlan, pickFandomPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale } from './thumbmatch.js';
+import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, fandomPlan, fandomQuery, pickFandomPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale } from './thumbmatch.js';
 
 const KEY_TMDB = 'ml.tmdbkey', KEY_ON = 'ml.thumbs.on', KEY_CACHE = 'ml.thumbs.v2';
 
@@ -75,7 +75,7 @@ async function viaFandom(row) {
   const plan = fandomPlan(row);
   if (!plan) return null;
   const q = new URLSearchParams({
-    action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: plan.words, gsrlimit: '6',
+    action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: fandomQuery(plan), gsrlimit: '6',
     prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '200',
   });
   const j = await getJson('https://' + plan.wiki + '.fandom.com/api.php?' + q);

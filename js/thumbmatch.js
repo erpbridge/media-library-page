@@ -94,6 +94,9 @@ export function fandomPlan(row) {
   return null;
 }
 
+// What to type into the wiki search: the title plus its year, so "Buffy the Vampire Slayer (2019)" finds that volume.
+export const fandomQuery = (plan) => plan.words + (plan.year ? ' ' + plan.year : '');
+
 // Pick the best page from a fandom search answer. Every word of the wanted title must be in the page title.
 // Preference: exact title (ignoring /Legends and (...) tags), then pages not ending in an issue number, then shorter.
 const NUMWORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
