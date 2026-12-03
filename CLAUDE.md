@@ -19,6 +19,7 @@ A module is one file in `js/modules/` with a default export `{ id, title, render
 - Never commit real library data, screenshots of it, or tokens. Tests use invented rows only (`tests/`). To test against real data, point a scratch script at a local clone of the private repo outside this repo.
 - Commits: `git config user.name Claude`, `git config user.email noreply@anthropic.com`.
 - Verify before saying done: `node tests/parse.test.mjs`, `search`, `status`, `edit` and `thumbs` (same folder, `<name>.test.mjs`), and a headless-browser run with a mocked GitHub API when the shell or data layer changes. The CSP blocks string-eval, so use locator waits, not `wait_for_function`.
+- Bump `VERSION` in `js/version.js` with every push that changes the page (shown in the title and on Settings; the owner reads it out to say which build he sees).
 - Write docs for AI readers. The owner does not read them.
 
 ## Stages (build in order; each stage is usable on its own)

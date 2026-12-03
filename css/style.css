@@ -48,3 +48,4 @@ ul.plain li.row { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-s
 .detail p { margin:0 0 6px; }
 .detail .status { font-weight:600; }
 .detail .desc { word-break:break-word; }
+.ver { font-size:.6em; font-weight:400; color:var(--muted); }

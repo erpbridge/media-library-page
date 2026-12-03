@@ -1,4 +1,5 @@
 import { el } from '../dom.js';
+import { VERSION } from '../version.js';
 import { getTmdbKey, setTmdbKey, thumbsEnabled, setThumbsEnabled, clearThumbCache } from '../thumbs.js';
 
 export default {
@@ -13,6 +14,7 @@ export default {
     const note = el('p', { class: 'muted' }, '');
 
     container.append(
+      el('p', { class: 'muted' }, 'Page version ' + VERSION),
       el('h2', {}, 'Thumbnails'),
       el('p', {}, el('label', {}, on, ' Show a poster or cover next to each row')),
       el('p', { class: 'muted' }, 'Movies and TV use TMDB when a key is saved, then fall back to Wikipedia. Comics try the Fandom wiki for their franchise first (Star Wars, Star Trek, Marvel, DC, Buffyverse and others), then Wikipedia. Books, games, podcasts and webcomics use Wikipedia. Lookups send only the title (or IMDb ID) and run for rows on screen.'),
