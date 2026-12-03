@@ -1,6 +1,6 @@
 // Run: node tests/thumbs.test.mjs   (invented values only)
 import assert from 'node:assert/strict';
-import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale, RETRY_MS } from '../js/thumbmatch.js';
+import { baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale, RETRY_MS, fandomPlan, pickFandomPage } from '../js/thumbmatch.js';
 
 assert.equal(baseTitle('Example Game (2015)'), 'Example Game');
 assert.equal(baseTitle('No Year Here'), 'No Year Here');
@@ -36,4 +36,18 @@ assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, true, true), true, '
 assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, true, false), false, 'a game miss is not helped by a TMDB key');
 assert.equal(isStale({ u: null, t: now - 1000, k: 0 }, now, false, true), false, 'still no key: nothing new to try');
 assert.equal(isStale({ u: null, t: now - RETRY_MS - 1, k: 1 }, now, false, false), true, 'old miss retried after a week');
+// Fandom wikis for comics (invented titles)
+const sw = fandomPlan({ type: 'Comic', title: 'Star Wars: Invented Saga - Part Two (2019)' });
+assert.deepEqual([sw.wiki, sw.words, sw.year], ['starwars', 'Invented Saga - Part Two', '2019']);
+assert.equal(fandomPlan({ type: 'Comic', title: 'Star Trek: Made Up Voyage (2020)' }).wiki, 'memory-alpha');
+assert.equal(fandomPlan({ type: 'Comic', title: 'Angel & Faith (2011) (Season 9)' }).words, 'Angel & Faith');
+assert.equal(fandomPlan({ type: 'Comic', title: 'Unknown Franchise Tales (2001)' }), null, 'no wiki known');
+assert.equal(fandomPlan({ type: 'Movie', title: 'Star Wars: A New Hope (1977)' }), null, 'comics only');
+const pg = (title, index, img = true) => ({ title, index, thumbnail: img ? { source: 'https://static.wikia.nocookie.net/' + index } : undefined });
+const plan = fandomPlan({ type: 'Comic', title: 'Star Wars: Invented Saga (2019)' });
+assert.equal(pickFandomPage(plan, { a: pg('Invented Saga 1', 1), b: pg('Star Wars: Invented Saga', 2) }), 'https://static.wikia.nocookie.net/2', 'exact full title beats an issue page');
+assert.equal(pickFandomPage(plan, { a: pg('Invented Saga (Earth-616)', 1) }), null, 'character-style parenthetical rejected');
+assert.equal(pickFandomPage(plan, { a: pg('Invented Saga (trade paperback)', 1) }), 'https://static.wikia.nocookie.net/1', 'trade paperback accepted');
+assert.equal(pickFandomPage(plan, { a: pg('Something Else', 1) }), null, 'title must contain all words');
+assert.equal(pickFandomPage(plan, { a: pg('Invented Saga', 1, false) }), null, 'no image, no match');
 console.log('thumbs tests passed');

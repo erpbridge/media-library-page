@@ -15,7 +15,7 @@ export default {
     container.append(
       el('h2', {}, 'Thumbnails'),
       el('p', {}, el('label', {}, on, ' Show a poster or cover next to each row')),
-      el('p', { class: 'muted' }, 'Movies and TV use TMDB when a key is saved, then fall back to Wikipedia. Books, games, comics, podcasts and webcomics use Wikipedia. Lookups send only the title (or IMDb ID) and run for rows on screen.'),
+      el('p', { class: 'muted' }, 'Movies and TV use TMDB when a key is saved, then fall back to Wikipedia. Comics try the Fandom wiki for their franchise first (Star Wars, Star Trek, Marvel, DC, Buffyverse and others), then Wikipedia. Books, games, podcasts and webcomics use Wikipedia. Lookups send only the title (or IMDb ID) and run for rows on screen.'),
       key,
       el('p', {}, el('button', { class: 'primary', onclick: () => {
         if (!key.value.trim()) { note.textContent = 'Paste a key first.'; return; }
@@ -25,6 +25,6 @@ export default {
       note,
       el('p', {}, el('button', { class: 'link', onclick: () => { clearThumbCache(); note.textContent = 'Saved thumbnails cleared.'; } }, 'Clear saved thumbnails')),
       el('h3', {}, 'About'),
-      el('p', { class: 'muted' }, 'This product uses the TMDB API but is not endorsed or certified by TMDB. Poster images from TMDB (themoviedb.org). Other images come from Wikipedia and Wikimedia Commons; each image keeps its own license.'));
+      el('p', { class: 'muted' }, 'This product uses the TMDB API but is not endorsed or certified by TMDB. Poster images from TMDB (themoviedb.org). Other images come from Wikipedia, Wikimedia Commons and Fandom wikis (text and images under their own licenses, mostly CC BY-SA).'));
   },
 };

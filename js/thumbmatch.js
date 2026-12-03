@@ -52,3 +52,60 @@ export function isStale(entry, now, hasKey, isScreen) {
   if (now - entry.t > RETRY_MS) return true;
   return Boolean(hasKey && isScreen && !entry.k);
 }
+
+// Fandom wikis (comics only). Each franchise has its own wiki; the franchise is read from the start of the title.
+// `strip` removes the franchise name from the search words (the wiki's page for "Star Wars: X" is titled "X").
+const FANDOM = [
+  [/^(the )?star wars\b/i, 'starwars', /^(the )?star wars\b[:\s]*/i],
+  [/^star trek\b/i, 'memory-alpha', null],
+  [/^(world of warcraft|warcraft)\b/i, 'wowpedia', /^(world of warcraft|warcraft)\b[:\s]*/i],
+  [/^(buffy|angel|spike|fray|giles|willow|faith|tales of the (slayers|vampires))\b/i, 'buffy', null],
+  [/^(firefly|serenity|all-new firefly)\b/i, 'firefly', null],
+  [/^mass effect\b/i, 'masseffect', null],
+  [/^starcraft\b/i, 'starcraft', null],
+  [/^stargate\b/i, 'stargate', null],
+  [/^the expanse\b/i, 'expanse', null],
+  [/^overwatch\b/i, 'overwatch', null],
+  [/^ghostbusters\b/i, 'ghostbusters', null],
+  [/^babylon 5\b/i, 'babylon5', null],
+  [/^diablo\b/i, 'diablo', null],
+  [/^dollhouse\b/i, 'dollhouse', null],
+  [/^(fantastic four|iron man|x-men|spider-man|avengers|captain america|thor|hulk|daredevil|deadpool|wolverine)\b/i, 'marvel', null],
+  [/^(watchmen|batman|superman|wonder woman|justice league|green lantern|the flash)\b/i, 'dc', null],
+];
+const withoutParens = (t) => t.replace(/\s*\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+
+// -> { wiki, words } or null. `words` is the title the wiki's page should contain (franchise name removed when it
+// leaves something; years and (Season 9)-style tags removed).
+export function fandomPlan(row) {
+  if (row.type !== 'Comic') return null;
+  const t = withoutParens(row.title);
+  for (const [re, wiki, strip] of FANDOM) {
+    if (!re.test(t)) continue;
+    const rest = strip ? t.replace(strip, '').trim() : '';
+    return { wiki, words: rest || t, full: t, year: yearTag(row.title) };
+  }
+  return null;
+}
+
+// Pick the best page from a fandom search answer. Every word of the wanted title must be in the page title.
+// Preference: exact title (ignoring /Legends and (...) tags), then pages not ending in an issue number, then shorter.
+export function pickFandomPage(plan, pagesObj) {
+  const { words, full, year } = plan;
+  const want = norm(words).split(' ').filter(Boolean);
+  const ok = Object.values(pagesObj || {}).filter((p) => p.thumbnail && p.thumbnail.source).map((p) => {
+    // A parenthetical like (Earth-616) marks a character or place; only comic-ish ones are acceptable.
+    const tag = (p.title.match(/\(([^)]*)\)/) || [])[1];
+    if (tag && !/trade|comic|series|volume|vol|mini|one-shot|graphic|\d{4}/i.test(tag)) return null;
+    const clean = withoutParens(p.title.replace(/\/legends$/i, ''));
+    const have = new Set(norm(clean).split(' '));
+    return want.every((w) => have.has(w)) ? { p, clean } : null;
+  }).filter(Boolean);
+  if (!ok.length) return null;
+  const rank = (x) => [
+    norm(x.clean) === norm(full) ? 0 : norm(x.clean) === norm(words) ? 1 : 2,
+    year && x.p.title.includes(year) ? 0 : 1,
+    /\d$/.test(x.clean) ? 1 : 0, x.clean.length, x.p.index || 0];
+  ok.sort((a, b) => { const ra = rank(a), rb = rank(b); for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i]; return 0; });
+  return ok[0].p.thumbnail.source;
+}

@@ -1,9 +1,9 @@
 // Thumbnails: poster/cover next to a row. Lookup chain: TMDB by IMDb ID (needs the owner's key), TMDB title search,
-// then Wikipedia's page image. Results are remembered on this device. Lookups run only for rows on screen.
+// then (comics) the franchise's Fandom wiki, then Wikipedia's page image. Results are remembered on this device. Lookups run only for rows on screen.
 import { el } from './dom.js';
-import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale } from './thumbmatch.js';
+import { SCREEN, TV, baseTitle, yearTag, wikiSearchTerm, pickWikiPage, fandomPlan, pickFandomPage, tmdbPosterFromFind, tmdbPosterFromSearch, isStale } from './thumbmatch.js';
 
-const KEY_TMDB = 'ml.tmdbkey', KEY_ON = 'ml.thumbs.on', KEY_CACHE = 'ml.thumbs.v1';
+const KEY_TMDB = 'ml.tmdbkey', KEY_ON = 'ml.thumbs.on', KEY_CACHE = 'ml.thumbs.v2';
 
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -17,6 +17,7 @@ export const thumbsEnabled = () => ls.get(KEY_ON) !== '0';
 export const setThumbsEnabled = (on) => ls.set(KEY_ON, on ? '1' : '0');
 export function clearThumbCache() { cache = {}; ls.del(KEY_CACHE); }
 
+try { localStorage.removeItem('ml.thumbs.v1'); } catch { /* ignore */ } // v1 held comic misses made before fandom wikis were added
 let cache = null;
 let saveTimer = null;
 function load() { if (!cache) { try { cache = JSON.parse(ls.get(KEY_CACHE) || '{}'); } catch { cache = {}; } } return cache; }
@@ -70,10 +71,22 @@ async function viaWikipedia(row) {
   return pickWikiPage(baseTitle(row.title), j.query && j.query.pages);
 }
 
+async function viaFandom(row) {
+  const plan = fandomPlan(row);
+  if (!plan) return null;
+  const q = new URLSearchParams({
+    action: 'query', format: 'json', origin: '*', generator: 'search', gsrsearch: plan.words, gsrlimit: '6',
+    prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '200',
+  });
+  const j = await getJson('https://' + plan.wiki + '.fandom.com/api.php?' + q);
+  return pickFandomPage(plan, j.query && j.query.pages);
+}
+
 // null = looked and found nothing. A thrown error (offline, rate limit) is not remembered, so it is retried later.
 async function lookup(row) {
   let url = null;
   try { url = await viaTmdb(row); } catch (e) { if (e instanceof TypeError) throw e; }
+  if (!url) url = await viaFandom(row);
   if (!url) url = await viaWikipedia(row);
   return url;
 }
